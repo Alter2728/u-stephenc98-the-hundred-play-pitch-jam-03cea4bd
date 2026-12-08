@@ -16,13 +16,16 @@ TEXT = (
 
 
 def main():
-    # Gate self-check: 1-800 UTF-8 chars, exactly 4 lines, at most 120 words.
-    if not (1 <= len(TEXT) <= 800 and TEXT.strip()):
-        raise ValueError("entry text fails the 1-800 char gate")
-    if TEXT.count("\n") + 1 != 4:
-        raise ValueError("entry must be exactly 4 lines")
+    # Gate self-check: 1-800 UTF-8 chars, exactly 4 non-empty lines,
+    # at most 120 words. Lines are counted after stripping, so a trailing
+    # newline or a blank line cannot slip through the count.
+    lines = TEXT.strip().splitlines()
+    if not (1 <= len(TEXT) <= 800):
+        raise ValueError(f"entry text fails the 1-800 char gate ({len(TEXT)} chars)")
+    if len(lines) != 4 or any(not line.strip() for line in lines):
+        raise ValueError(f"entry must be exactly 4 non-empty lines ({len(lines)} lines)")
     if len(TEXT.split()) > 120:
-        raise ValueError("entry exceeds the 120-word cap")
+        raise ValueError(f"entry exceeds the 120-word cap ({len(TEXT.split())} words)")
     out = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")) / "entry.txt"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(TEXT, encoding="utf-8")
